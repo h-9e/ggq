@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>纸质写字本 · 自动对线打字机</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #fcf8e8;
+    }
+
+    /* 整张纸 */
+    .notebook {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        background-color: #fcf8e8;
+        padding: 36px 40px 36px 60px;
+        font-family: 'Courier New', 'Cutive Mono', 'Times New Roman', '楷体', 'KaiTi', '华文楷体', serif;
+        
+        /* 更黑的墨色 */
+        color: #0a0a0a;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    /* 每一行 = 一个固定高度的“写字槽”，底线就是格线 */
+    .line {
+        --line-h: 60px;
+        height: var(--line-h);
+        line-height: var(--line-h);
+        font-size: 32px;
+        letter-spacing: 0.5px;
+        word-spacing: 1.2px;
+        text-indent: 2em;
+        white-space: pre-wrap;
+        
+        /* 更黑的文字颜色 */
+        color: #0a0a0a;
+        /* 极轻微墨迹厚度，不再是灰色阴影 */
+        text-shadow: 0.2px 0.2px 0 rgba(0, 0, 0, 0.15);
+
+        /* 底线：真实横格线 */
+        border-bottom: 1px solid rgba(150, 125, 90, 0.35);
+
+        overflow: hidden;
+        padding-bottom: 4px;
+        box-sizing: border-box;
+    }
+
+    @media (max-width: 768px) {
+        .notebook { padding: 24px 20px 24px 40px; }
+        .line {
+            --line-h: 46px;
+            font-size: 24px;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="notebook" id="paper"></div>
+
+<script>
+function typeWriter(str) {
+    const paper = document.getElementById('paper');
+    paper.innerHTML = '';
+
+    const chars = Array.from(str);
+
+    function newLine() {
+        const line = document.createElement('div');
+        line.className = 'line';
+        paper.appendChild(line);
+        return line;
+    }
+
+    let currentLine = newLine();
+    let index = 0;
+
+    const timer = setInterval(() => {
+        if (index >= chars.length) {
+            clearInterval(timer);
+            return;
+        }
+
+        const ch = chars[index++];
+        const maxLineChars = getMaxCharsPerLine();
+
+        if (ch === '\n' || currentLine.textContent.length >= maxLineChars) {
+            currentLine = newLine();
+            if (ch === '\n') return;
+        }
+
+        currentLine.textContent += ch;
+        paper.scrollTop = paper.scrollHeight;
+    }, 200);
+}
+
+function getMaxCharsPerLine() {
+    const paper = document.getElementById('paper');
+    const style = getComputedStyle(paper);
+    const paddingL = parseFloat(style.paddingLeft);
+    const paddingR = parseFloat(style.paddingRight);
+    const innerW = paper.clientWidth - paddingL - paddingR;
+
+    const lineSample = document.createElement('div');
+    lineSample.className = 'line';
+    lineSample.style.visibility = 'hidden';
+    lineSample.style.position = 'absolute';
+    lineSample.style.whiteSpace = 'nowrap';
+    paper.appendChild(lineSample);
+
+    const fontSize = parseFloat(getComputedStyle(lineSample).fontSize);
+    lineSample.remove();
+
+    const charW = fontSize;
+    const usableW = innerW - fontSize * 2;
+    return Math.max(4, Math.floor(usableW / charW));
+}
+
+window.onload = function() {
+    const originalText = "有时候  其实害怕寂寞  但又卟想去打扰别人的幸福    有时候  明明很想哭泣 却又怕眼泪从眼裏掉进心裏   有时候 很想像颗流星 即使生命只有一瞬   却我可以让爱我的和不爱我的人永远记起   其实我可以更加的勇敢  去接受那些曾经的回忆   只是那是时间的车轮底   被风一吹   留不下痕迹 却伤了心   踮起脚看到窗外的云   或许它一会儿也会被别人看见   只是 他们看到的只是云 却看不到云裏带走了某人的一段记忆   感伤於此  忧伤继续";
+    typeWriter(originalText);
+};
+</script>
+</body>
+</html>

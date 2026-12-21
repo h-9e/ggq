@@ -2,105 +2,322 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>家庭账本</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Yi家庭账本 · 满屏</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            height: auto;
+        }
         body {
             font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #e8f0fe 0%, #f5f5f5 100%);
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            padding: 0;
             margin: 0;
-            padding: 20px;
-            background-color: #f5f5f5;
+            overflow-x: hidden;
         }
+
+        /* 全屏容器 — 铺满视口，无圆角无外边距 */
         .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            background-color: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 100%;
+            min-height: 100vh;
+            max-width: none;
+            margin: 0;
+            background-color: #ffffff;
+            padding: 24px 28px 32px 28px;
+            border-radius: 0;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: padding 0.2s;
         }
+
         h1 {
             color: #333;
             text-align: center;
+            font-size: 28px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        /* 表单区域 */
+        #expenseForm {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 20px;
+            align-items: flex-end;
+            background: #fafafa;
+            padding: 20px 24px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            margin-bottom: 8px;
         }
         .form-group {
-            margin-bottom: 15px;
+            flex: 1 1 180px;
+            min-width: 150px;
+            margin-bottom: 0;
         }
         label {
             display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #444;
         }
         input, select {
             width: 100%;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
+            padding: 10px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 8px;
             box-sizing: border-box;
+            font-size: 15px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #fff;
         }
-        button {
+        input:focus, select:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.12);
+            outline: none;
+        }
+        button[type="submit"] {
             background-color: #4CAF50;
             color: white;
-            padding: 10px 15px;
+            padding: 10px 24px;
             border: none;
-            border-radius: 4px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 16px;
+            font-weight: 600;
+            transition: background 0.2s, transform 0.1s;
+            flex: 0 0 auto;
+            min-width: 120px;
+            height: 42px;
         }
-        button:hover {
+        button[type="submit"]:hover {
             background-color: #45a049;
         }
+        button[type="submit"]:active {
+            transform: scale(0.98);
+        }
+
+        /* 摘要信息 */
+        .summary {
+            display: flex;
+            justify-content: space-around;
+            margin: 12px 0 8px 0;
+            padding: 18px 20px;
+            background-color: #f0f8ff;
+            border-radius: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .summary-item {
+            text-align: center;
+            flex: 1 1 140px;
+        }
+        .summary-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            line-height: 1.3;
+        }
+        .summary-label {
+            color: #666;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        /* 图表区域 — 全宽自适应 */
         .charts {
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
-            margin-top: 30px;
+            margin-top: 12px;
+            margin-bottom: 8px;
+            gap: 20px;
         }
         .chart-container {
-            width: 48%;
-            margin-bottom: 20px;
+            width: calc(50% - 10px);
+            min-width: 280px;
+            margin-bottom: 0;
+            background: #fcfcfc;
+            border-radius: 16px;
+            padding: 16px 12px 12px 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            flex: 1 1 300px;
         }
+        .chart-container canvas {
+            width: 100% !important;
+            height: auto !important;
+            max-height: 280px;
+        }
+
+        h2 {
+            font-size: 20px;
+            color: #333;
+            margin: 12px 0 6px 0;
+            font-weight: 600;
+        }
+
+        /* 表格区域 — 全宽 */
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            margin-top: 8px;
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
         }
         th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
+            border-bottom: 1px solid #eee;
+            padding: 12px 14px;
             text-align: left;
+            font-size: 15px;
         }
         th {
-            background-color: #f2f2f2;
+            background-color: #f8f9fc;
+            font-weight: 600;
+            color: #444;
+            white-space: nowrap;
         }
         tr:nth-child(even) {
-            background-color: #f9f9f9;
+            background-color: #fafafa;
         }
-        .summary {
-            display: flex;
-            justify-content: space-around;
-            margin: 20px 0;
-            padding: 15px;
-            background-color: #f0f8ff;
-            border-radius: 5px;
+        tr:last-child td {
+            border-bottom: none;
         }
-        .summary-item {
-            text-align: center;
+        td button {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 14px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
         }
-        .summary-value {
-            font-size: 24px;
-            font-weight: bold;
-            color: #333;
+        td button:hover {
+            background-color: #d32f2f;
         }
-        .summary-label {
-            color: #666;
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* 响应式 — 移动端友好 */
+        @media (max-width: 900px) {
+            .container {
+                padding: 18px 16px 24px 16px;
+            }
+            #expenseForm {
+                padding: 16px;
+                gap: 12px;
+            }
+            .form-group {
+                flex: 1 1 140px;
+                min-width: 130px;
+            }
+            .summary-value {
+                font-size: 22px;
+            }
+            .chart-container {
+                flex: 1 1 100%;
+                width: 100%;
+            }
+            .chart-container canvas {
+                max-height: 240px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 14px 12px 20px 12px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+            #expenseForm {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 14px;
+            }
+            .form-group {
+                flex: 1 1 100%;
+                min-width: auto;
+            }
+            button[type="submit"] {
+                width: 100%;
+                height: 44px;
+            }
+            .summary {
+                padding: 14px 10px;
+                gap: 8px;
+            }
+            .summary-value {
+                font-size: 18px;
+            }
+            .summary-label {
+                font-size: 13px;
+            }
+            th, td {
+                padding: 10px 8px;
+                font-size: 13px;
+            }
+            td button {
+                padding: 4px 10px;
+                font-size: 12px;
+            }
+            .charts {
+                gap: 12px;
+            }
+            .chart-container {
+                padding: 10px 6px 6px 6px;
+            }
+            .chart-container canvas {
+                max-height: 200px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            th, td {
+                padding: 8px 5px;
+                font-size: 12px;
+            }
+            .summary-value {
+                font-size: 16px;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        
+        <h1>Yi家庭账本</h1>
         
         <form id="expenseForm">
             <div class="form-group">
@@ -222,7 +439,10 @@
         function renderRecords() {
             recordsTable.innerHTML = '';
             
-            records.forEach((record, index) => {
+            // 按日期降序排序显示（新日期在前）
+            const sortedRecords = [...records].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedRecords.forEach((record, index) => {
                 const row = recordsTable.insertRow();
                 
                 row.insertCell(0).textContent = record.date;
@@ -232,15 +452,21 @@
                 
                 const deleteBtn = document.createElement('button');
                 deleteBtn.textContent = '删除';
-                deleteBtn.style.backgroundColor = '#f44336';
-                deleteBtn.style.padding = '5px 10px';
-                deleteBtn.style.fontSize = '14px';
+                // 找到原始记录索引删除
+                const originalIndex = records.findIndex(r => 
+                    r.date === record.date && 
+                    r.category === record.category && 
+                    r.amount === record.amount && 
+                    r.description === record.description
+                );
                 deleteBtn.addEventListener('click', () => {
-                    records.splice(index, 1);
-                    saveRecords();
-                    renderRecords();
-                    updateCharts();
-                    updateSummary();
+                    if (originalIndex !== -1) {
+                        records.splice(originalIndex, 1);
+                        saveRecords();
+                        renderRecords();
+                        updateCharts();
+                        updateSummary();
+                    }
                 });
                 
                 const actionCell = row.insertCell(4);
@@ -290,10 +516,16 @@
                     },
                     options: {
                         responsive: true,
+                        maintainAspectRatio: true,
                         plugins: {
                             title: {
                                 display: true,
-                                text: '支出分类占比'
+                                text: '支出分类占比',
+                                font: { size: 14 }
+                            },
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 12, font: { size: 11 } }
                             }
                         }
                     }
@@ -331,20 +563,28 @@
                         datasets: [{
                             label: '每日支出',
                             data: amounts,
-                            backgroundColor: '#36A2EB'
+                            backgroundColor: '#36A2EB',
+                            borderRadius: 6
                         }]
                     },
                     options: {
                         responsive: true,
+                        maintainAspectRatio: true,
                         plugins: {
                             title: {
                                 display: true,
-                                text: '每日支出趋势'
-                            }
+                                text: '每日支出趋势',
+                                font: { size: 14 }
+                            },
+                            legend: { display: false }
                         },
                         scales: {
                             y: {
-                                beginAtZero: true
+                                beginAtZero: true,
+                                grid: { color: '#eee' }
+                            },
+                            x: {
+                                grid: { display: false }
                             }
                         }
                     }

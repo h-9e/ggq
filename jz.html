@@ -2,154 +2,359 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>极简记账</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>极简Yi记账 · 满屏</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: Arial, sans-serif;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            height: auto;
         }
         body {
-            max-width: 800px;
-            margin: 20px auto;
-            padding: 0 20px;
+            background: #f5f5f5;
             color: #333;
             line-height: 1.5;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            padding: 0;
+            margin: 0;
+            overflow-x: hidden;
         }
+
+        /* 全屏主容器 — 铺满视口，无最大宽度限制 */
+        .app {
+            width: 100%;
+            min-height: 100vh;
+            max-width: none;
+            margin: 0;
+            padding: 24px 28px 32px 28px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: padding 0.2s;
+        }
+
         h1 {
             text-align: center;
-            margin-bottom: 20px;
-            font-size: 24px;
+            margin-bottom: 18px;
+            font-size: 26px;
             font-weight: normal;
             border-bottom: 1px solid #eee;
-            padding-bottom: 10px;
+            padding-bottom: 12px;
+            letter-spacing: 1px;
+            color: #333;
         }
-        .input-area, .tool-area {
+
+        /* 工具区 & 输入区 */
+        .tool-area, .input-area {
             display: flex;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             flex-wrap: wrap;
             align-items: center;
+            background: #fafafa;
+            padding: 16px 18px;
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.03);
         }
-        input, select, button {
-            padding: 8px 12px;
+
+        .input-area {
+            align-items: flex-end;
+        }
+
+        input, select, button, label[for="file-input"] {
+            padding: 10px 14px;
             border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
         input:focus, select:focus {
             outline: none;
             border-color: #666;
+            box-shadow: 0 0 0 3px rgba(102,102,102,0.08);
         }
+
         button {
             background-color: #666;
             color: #fff;
             border: none;
             cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+            white-space: nowrap;
         }
         button:hover {
             background-color: #444;
         }
+
         .tool-area button {
             background-color: #555;
         }
+        .tool-area button:hover {
+            background-color: #3a3a3a;
+        }
+
+        label[for="file-input"] {
+            cursor: pointer;
+            border: 1px solid #ddd;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #fff;
+            font-size: 15px;
+            display: inline-block;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        label[for="file-input"]:hover {
+            background: #f0f0f0;
+            border-color: #bbb;
+        }
+
+        /* 输入区各控件弹性伸缩 */
+        .input-area input[type="date"] { flex: 1 1 150px; min-width: 140px; }
+        .input-area select#type { flex: 0 0 110px; }
+        .input-area input#category { flex: 1 1 180px; min-width: 150px; }
+        .input-area input#amount { flex: 0 1 130px; min-width: 110px; }
+        .input-area input#remark { flex: 1 1 180px; min-width: 140px; }
+        .input-area button#add-btn { flex: 0 0 auto; min-width: 110px; }
+
+        /* 统计区域 — 全宽 */
+        .stats {
+            margin: 12px 0;
+            padding: 16px 20px;
+            background-color: #f8f8f8;
+            border-radius: 12px;
+            font-size: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 28px;
+            align-items: center;
+        }
+        .stats span {
+            margin-right: 0;
+            font-weight: 500;
+        }
+        .stats .income { color: #2ecc71; font-weight: 600; }
+        .stats .expense { color: #e74c3c; font-weight: 600; }
+        #balance { font-weight: 600; }
+
+        /* 记录列表 — 全宽表格 */
         .record-list {
-            margin-top: 20px;
+            margin-top: 8px;
+            flex: 1;
+            width: 100%;
+            overflow-x: auto;
         }
         table {
             width: 100%;
             border-collapse: collapse;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
         }
         th, td {
-            padding: 10px;
+            padding: 12px 14px;
             text-align: left;
             border-bottom: 1px solid #eee;
-            font-size: 14px;
+            font-size: 15px;
         }
         th {
-            font-weight: normal;
+            font-weight: 600;
             background-color: #f8f8f8;
+            color: #444;
+            white-space: nowrap;
+        }
+        tr:nth-child(even) {
+            background-color: #fcfcfc;
+        }
+        tr:last-child td {
+            border-bottom: none;
         }
         .income {
             color: #2ecc71;
+            font-weight: 600;
         }
         .expense {
             color: #e74c3c;
-        }
-        .stats {
-            margin: 20px 0;
-            padding: 10px;
-            background-color: #f8f8f8;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-        .stats span {
-            margin-right: 15px;
+            font-weight: 600;
         }
         .delete-btn {
             color: #e74c3c;
             background: transparent;
-            padding: 4px 8px;
-            font-size: 12px;
+            padding: 4px 10px;
+            font-size: 13px;
+            border: 1px solid #f0d0d0;
+            border-radius: 6px;
         }
         .delete-btn:hover {
             background-color: #fef0f0;
+            border-color: #e74c3c;
         }
         #file-input {
             display: none;
         }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* 响应式 — 移动端 */
+        @media (max-width: 900px) {
+            .app {
+                padding: 18px 16px 24px 16px;
+            }
+            .tool-area, .input-area {
+                padding: 12px 14px;
+                gap: 8px;
+            }
+            .stats {
+                padding: 12px 16px;
+                font-size: 15px;
+            }
+            th, td {
+                padding: 10px 10px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            h1 {
+                font-size: 22px;
+                margin-bottom: 12px;
+            }
+            .input-area {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .input-area input[type="date"],
+            .input-area select#type,
+            .input-area input#category,
+            .input-area input#amount,
+            .input-area input#remark,
+            .input-area button#add-btn {
+                flex: 1 1 100%;
+                width: 100%;
+                min-width: auto;
+            }
+            .tool-area {
+                justify-content: flex-start;
+            }
+            .tool-area > * {
+                flex: 1 1 auto;
+            }
+            .stats {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+            th, td {
+                padding: 8px 8px;
+                font-size: 13px;
+            }
+            .delete-btn {
+                padding: 3px 8px;
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .app {
+                padding: 14px 10px 20px 10px;
+            }
+            h1 {
+                font-size: 20px;
+            }
+            .tool-area, .input-area {
+                padding: 10px 10px;
+                gap: 6px;
+            }
+            input, select, button, label[for="file-input"] {
+                padding: 8px 10px;
+                font-size: 14px;
+            }
+            th, td {
+                padding: 6px 6px;
+                font-size: 12px;
+            }
+            .stats {
+                font-size: 14px;
+            }
+        }
     </style>
 </head>
 <body>
-   
+    <div class="app">
+        <h1>极简Yi记账</h1>
 
-    <!-- 工具区域：导出/导入/分类筛选 -->
-    <div class="tool-area">
-        <button id="export-btn">导出数据</button>
-        <label for="file-input" style="cursor: pointer; border:1px solid #ddd; padding:8px 12px; border-radius:4px;">导入数据</label>
-        <input type="file" id="file-input" accept=".json">
-        <select id="category-filter">
-            <option value="all">全部分类</option>
-        </select>
-    </div>
+        <!-- 工具区域：导出/导入/分类筛选 -->
+        <div class="tool-area">
+            <button id="export-btn">导出数据</button>
+            <label for="file-input">导入数据</label>
+            <input type="file" id="file-input" accept=".json">
+            <select id="category-filter">
+                <option value="all">全部分类</option>
+            </select>
+        </div>
 
-    <!-- 输入区域 -->
-    <div class="input-area">
-        <input type="date" id="date" required>
-        <select id="type" required>
-            <option value="income">收入</option>
-            <option value="expense">支出</option>
-        </select>
-        <input type="text" id="category" placeholder="分类（如餐饮/工资）" required>
-        <input type="number" id="amount" placeholder="金额" step="0.01" required>
-        <input type="text" id="remark" placeholder="备注（可选）">
-        <button id="add-btn">添加记录</button>
-    </div>
+        <!-- 输入区域 -->
+        <div class="input-area">
+            <input type="date" id="date" required>
+            <select id="type" required>
+                <option value="income">收入</option>
+                <option value="expense">支出</option>
+            </select>
+            <input type="text" id="category" placeholder="分类（如餐饮/工资）" required>
+            <input type="number" id="amount" placeholder="金额" step="0.01" required>
+            <input type="text" id="remark" placeholder="备注（可选）">
+            <button id="add-btn">添加记录</button>
+        </div>
 
-    <!-- 统计区域 -->
-    <div class="stats">
-        <span>总收入: <span id="total-income" class="income">0.00</span> 元</span>
-        <span>总支出: <span id="total-expense" class="expense">0.00</span> 元</span>
-        <span>结余: <span id="balance">0.00</span> 元</span>
-    </div>
+        <!-- 统计区域 -->
+        <div class="stats">
+            <span>总收入: <span id="total-income" class="income">0.00</span> 元</span>
+            <span>总支出: <span id="total-expense" class="expense">0.00</span> 元</span>
+            <span>结余: <span id="balance">0.00</span> 元</span>
+        </div>
 
-    <!-- 记录列表 -->
-    <div class="record-list">
-        <table>
-            <thead>
-                <tr>
-                    <th>日期</th>
-                    <th>类型</th>
-                    <th>分类</th>
-                    <th>金额</th>
-                    <th>备注</th>
-                    <th>操作</th>
-                </tr>
-            </thead>
-            <tbody id="record-body"></tbody>
-        </table>
+        <!-- 记录列表 -->
+        <div class="record-list">
+            <table>
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>类型</th>
+                        <th>分类</th>
+                        <th>金额</th>
+                        <th>备注</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="record-body"></tbody>
+            </table>
+        </div>
     </div>
 
     <script>
@@ -167,7 +372,6 @@
         // 更新分类筛选下拉框
         function updateCategoryFilter() {
             const uniqueCats = getUniqueCategories();
-            // 保留“全部分类”选项
             categoryFilter.innerHTML = '<option value="all">全部分类</option>';
             uniqueCats.forEach(cat => {
                 const option = document.createElement('option');
@@ -181,17 +385,19 @@
         function renderRecords() {
             const tbody = document.getElementById('record-body');
             tbody.innerHTML = '';
-            // 获取筛选分类
             const selectedCat = categoryFilter.value;
-            // 筛选数据
-            const filteredRecords = selectedCat === 'all' 
-                ? records 
+            const filteredRecords = selectedCat === 'all'
+                ? records
                 : records.filter(record => record.category === selectedCat);
 
-            filteredRecords.forEach((record, index) => {
+            filteredRecords.forEach((record) => {
                 // 找到原数据中的索引，用于删除操作
-                const originalIndex = records.findIndex(r => 
-                    r.date === record.date && r.category === record.category && r.amount === record.amount
+                const originalIndex = records.findIndex(r =>
+                    r.date === record.date &&
+                    r.category === record.category &&
+                    r.amount === record.amount &&
+                    r.type === record.type &&
+                    (r.remark || '') === (record.remark || '')
                 );
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
@@ -207,12 +413,14 @@
             // 绑定删除事件
             document.querySelectorAll('.delete-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
-                    const index = e.target.dataset.index;
-                    records.splice(index, 1);
-                    saveRecords();
-                    updateCategoryFilter();
-                    renderRecords();
-                    calculateStats();
+                    const index = parseInt(e.target.dataset.index, 10);
+                    if (!isNaN(index) && index >= 0) {
+                        records.splice(index, 1);
+                        saveRecords();
+                        updateCategoryFilter();
+                        renderRecords();
+                        calculateStats();
+                    }
                 });
             });
         }
@@ -273,7 +481,7 @@
         document.getElementById('file-input').addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
-            if (file.type !== 'application/json') {
+            if (file.type !== 'application/json' && !file.name.endsWith('.json')) {
                 alert('请导入JSON格式文件');
                 return;
             }
